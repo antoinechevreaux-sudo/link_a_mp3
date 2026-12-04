@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data:; img-src 'self' file: data: https: http:; media-src 'self' file: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Ember</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="titlebar"><img src="assets/logo_app.png" alt=""><span>Ember</span></div>
+<div id="app">
+  <aside id="sidebar">
+    <nav id="nav"></nav>
+    <div class="side-title">Playlists</div>
+    <div id="side-playlists"></div>
+    <button class="side-new" id="new-playlist">+ Nueva playlist</button>
+  </aside>
+  <main id="view"></main>
+  <aside id="queue-panel" class="hidden"></aside>
+</div>
+<footer id="playerbar"></footer>
+<div id="overlay" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<div id="drop-hint" class="hidden"><div>Suelta aquí para importar a Ember</div></div>
+<audio id="audio" preload="metadata"></audio>
+<audio id="ambient" loop preload="auto"></audio>
+<script src="app.js"></script>
+</body>
+</html>

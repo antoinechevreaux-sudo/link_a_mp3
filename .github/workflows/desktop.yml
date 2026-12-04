@@ -1,0 +1,59 @@
+name: Compilar Ember para Windows
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'desktop/**', '.github/workflows/desktop.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Descargar yt-dlp, ffmpeg y QuickJS
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path bin | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "bin/yt-dlp.exe"
+          Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-tmp
+          Get-ChildItem -Recurse ffmpeg-tmp -Include ffmpeg.exe,ffprobe.exe | Copy-Item -Destination bin
+          try {
+            Invoke-WebRequest -Uri "https://github.com/quickjs-ng/quickjs/releases/latest/download/qjs-windows-x86_64.exe" -OutFile "bin/qjs.exe"
+          } catch { Write-Host "QuickJS no disponible: se sigue sin él" }
+          Remove-Item ffmpeg.zip; Remove-Item -Recurse ffmpeg-tmp
+          Get-ChildItem bin | Format-Table Name, Length
+          & bin/yt-dlp.exe --version
+      - name: Versión
+        shell: pwsh
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+      - name: Instalar dependencias
+        run: npm install --no-audit --no-fund
+      - name: Crear instalador
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Preparar instalador
+        shell: pwsh
+        run: Copy-Item (Get-ChildItem dist/*.exe | Select-Object -First 1).FullName Ember-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ember-Windows
+          path: desktop/Ember-Setup.exe
+      - name: Publicar versión
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-v1.0.${{ github.run_number }}
+          name: Ember para Windows 1.0.${{ github.run_number }}
+          files: desktop/Ember-Setup.exe
+          make_latest: false
